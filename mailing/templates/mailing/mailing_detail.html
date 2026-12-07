@@ -1,0 +1,71 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}Рассылка #{{ mailing.pk }} — Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Рассылка #{{ mailing.pk }} — {{ mailing.message.subject }}</h4>
+        <span class="badge bg-primary fs-6">{{ mailing.status }}</span>
+    </div>
+    <div class="card-body">
+        <p><strong>Текст сообщения:</strong><br>{{ mailing.message.body|linebreaksbr }}</p>
+        <p><strong>Период отправки:</strong> {{ mailing.start_time|date:"d.m.Y H:i" }} — {{ mailing.end_time|date:"d.m.Y H:i" }}</p>
+        <p><strong>Получатели:</strong>
+            {% for r in mailing.recipients.all %}
+                <span class="badge bg-light text-dark border">{{ r.email }}</span>
+            {% empty %}
+                <span class="text-muted">Нет получателей</span>
+            {% endfor %}
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <form method="post" action="{% url 'mailing:mailing_send' mailing.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Отправить рассылку</button>
+            </form>
+            {% if perms.mailing.can_disable_mailing or user.is_superuser %}
+            <form method="post" action="{% url 'mailing:mailing_disable' mailing.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-warning">Отключить рассылку</button>
+            </form>
+            {% endif %}
+            <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-outline-primary">Редактировать</a>
+            <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-outline-danger">Удалить</a>
+            <a href="{% url 'mailing:mailing_list' %}" class="btn btn-outline-secondary">К списку</a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">История попыток рассылки</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Время попытки</th>
+                    <th>Статус</th>
+                    <th>Ответ сервера</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attempt in attempts %}
+                <tr>
+                    <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                    <td>
+                        {% if attempt.status == "Успешно" %}
+                            <span class="badge bg-success">{{ attempt.status }}</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ attempt.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ attempt.server_response|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-3">Попыток отправки ещё не было.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

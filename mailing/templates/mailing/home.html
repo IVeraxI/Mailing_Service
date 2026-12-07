@@ -1,0 +1,59 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}Главная — Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="p-4 bg-white rounded-3 shadow-sm mb-4 text-center">
+    <h1 class="display-6 fw-bold">Сервис управления рассылками</h1>
+    <p class="text-muted mb-3">Создавайте сообщения, управляйте базой получателей и запускайте рассылки по расписанию или по требованию.</p>
+    <a href="{% url 'mailing:mailing_create' %}" class="btn btn-primary me-2">Создать рассылку</a>
+    <a href="{% url 'mailing:mailing_list' %}" class="btn btn-outline-secondary">Все рассылки</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Всего рассылок</h6>
+                <p class="display-5 fw-bold mb-0">{{ total_mailings }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Активных рассылок</h6>
+                <p class="display-5 fw-bold text-success mb-0">{{ active_mailings }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Уникальных получателей</h6>
+                <p class="display-5 fw-bold text-primary mb-0">{{ unique_recipients }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">Статистика попыток отправки</div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <span class="text-muted d-block">Успешных попыток</span>
+                <span class="fs-4 fw-bold text-success">{{ success_attempts }}</span>
+            </div>
+            <div class="col-md-4">
+                <span class="text-muted d-block">Неуспешных попыток</span>
+                <span class="fs-4 fw-bold text-danger">{{ failed_attempts }}</span>
+            </div>
+            <div class="col-md-4">
+                <span class="text-muted d-block">Отправлено сообщений</span>
+                <span class="fs-4 fw-bold">{{ total_sent_messages }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
